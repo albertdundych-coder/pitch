@@ -1,4 +1,5 @@
 
+ 
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
  
@@ -284,8 +285,136 @@ const ball = new THREE.Mesh(ballGeometry, ballMaterial)
 ball.position.set(0, 1, 0)
 scene.add(ball)
  
-///////////////////////////////////////////////////////////////
+///////////////////////////////////////////////////////////////////
  
+const floorGeometry = new THREE.PlaneGeometry(90, 120)
+const floorMaterial = new THREE.MeshStandardMaterial({
+  color: "gray"
+})
+ 
+const floor = new THREE.Mesh(floorGeometry, floorMaterial)
+floor.rotation.x = -Math.PI / 2;
+floor.position.set(0, -0.1, 0)
+scene.add(floor)
+ 
+function addStand(width, height, depth, x, z, color){
+    const standGeometry = new THREE.BoxGeometry(width, height, depth)
+    const standMaterial = new THREE.MeshStandardMaterial({
+      color: color
+    })
+    const stand = new THREE.Mesh(standGeometry, standMaterial)
+    stand.position.set(x, height/2, z)
+    scene.add(stand)
+    return stand
+}
+addStand(54, 3, 4, 0, 44, 0x2b579a);
+addStand(54, 3, 4, 0, -44, 0x2b579a);
+addStand(4, 3, 92, 29, 0, 0x2b579a);
+addStand(4, 3, 92, -29, 0, 0x2b579a);
+addStand(62, 6, 4, 0, 48, 0xd9383a);
+addStand(62, 6, 4, 0, -48, 0xd9383a);
+addStand(4, 6, 100, 33, 0, 0xd9383a);
+addStand(4, 6, 100, -33, 0, 0xd9383a);
+addStand(70, 9, 4, 0, 52, '#30D5C8');
+addStand(70, 9, 4, 0, -52, '#30D5C8');
+addStand(4, 9, 108, 37, 0, '#30D5C8');
+addStand(4, 9, 108, -37, 0, '#30D5C8');
+ 
+/////////////////////////////////////////////////////////////////
+
+function createPlayer(shirtColor, shortsColor, bootsColor, x, z){
+    const player = new THREE.Group()
+    const skinMaterial = new THREE.MeshStandardMaterial({
+      color: 0xffcc99
+    })
+    const shirtMaterial = new THREE.MeshStandardMaterial({
+      color: shirtColor
+    })
+    const shortsMaterial = new THREE.MeshStandardMaterial({
+      color: shortsColor
+    })
+    const bootsMaterial = new THREE.MeshStandardMaterial({
+      color: bootsColor
+    })
+    const bootsGeometry = new THREE.BoxGeometry(0.28, 0.18, 0.42)
+    const leftBoot = new THREE.Mesh(bootsGeometry, bootsMaterial)
+    const rightBoot = new THREE.Mesh(bootsGeometry, bootsMaterial)
+    leftBoot.position.set(-0.22, 0.09, -0.09)
+    rightBoot.position.set(0.22, 0.09, -0.09)
+    player.add(leftBoot)
+    player.add(rightBoot)
+
+    const legGeometry = new THREE.CylinderGeometry(0.1, 0.1, 0.9)
+    const leftLeg = new THREE.Mesh(legGeometry, skinMaterial)
+    const rightLeg = new THREE.Mesh(legGeometry, skinMaterial)
+    leftLeg.position.set(-0.22, 0.63, 0)
+    rightLeg.position.set(0.22, 0.63, 0)
+    player.add(leftLeg)
+    player.add(rightLeg)
+
+    const shortsGeometry = new THREE.CylinderGeometry(0.36, 0.36, 0.35)
+    const shorts = new THREE.Mesh(shortsGeometry, shortsMaterial)
+    shorts.position.set(0, 1.175, 0)
+    player.add(shorts)
+
+    const bodyGeometry = new THREE.CylinderGeometry(0.38, 0.38, 0.8)
+    const body = new THREE.Mesh(bodyGeometry, shirtMaterial)
+    body.position.set(0, 1.75, 0)
+    player.add(body)
+
+    const armsGeometry = new THREE.CylinderGeometry(0.1, 0.1, 0.7)
+    const armsLeft = new THREE.Mesh(armsGeometry, skinMaterial)
+    const armsRight = new THREE.Mesh(armsGeometry, skinMaterial)
+    armsLeft.position.set(-0.5, 1.75, 0)
+    armsRight.position.set(0.5, 1.75, 0)
+    player.add(armsLeft)
+    player.add(armsRight)
+
+    const headGeometry = new THREE.SphereGeometry(0.33, 16, 16)
+    const head = new THREE.Mesh(headGeometry, skinMaterial)
+    head.position.set(0, 2.45, 0)
+    player.add(head)
+
+
+    player.position.set(x, 0, z)
+    scene.add(player)
+    return player
+}
+
+const player1 = createPlayer(0x1e64c8, 0xffffff, 0xff5500, 6, 3);
+const player2 = createPlayer(0x1e64c8, 0xffffff, 0xff5500, -6, 3);
+const player3 = createPlayer(0x1e64c8, 0xffffff, 0xff5500, 0, 35);
+const player4 = createPlayer(0x1e64c8, 0xffffff, 0xff5500, -6, 20);
+const player5 = createPlayer(0x1e64c8, 0xffffff, 0xff5500, 6, 20);
+//
+const playerEnemy1 = createPlayer(0xd9383a, 0x111111, 0xf2b705, 6, -3);
+const playerEnemy2 = createPlayer(0xd9383a, 0x111111, 0xf2b705, -6, -3);
+const playerEnemy3 = createPlayer(0xd9383a, 0x111111, 0xf2b705, 0, -35);
+const playerEnemy4 = createPlayer(0xd9383a, 0x111111, 0xf2b705, -6, -20);
+const playerEnemy5 = createPlayer(0xd9383a, 0x111111, 0xf2b705, 6, -20);
+const ref = createPlayer(0x000000, 0x111111, 0xf2b705, 6, -25);
+
+////////////////////////////////////////////////////////////////////
+
+const keys = {}
+window.addEventListener('keydown', function(e){
+  keys[e.code] = true
+})
+window.addEventListener('keyup', function(e){
+  keys[e.code] = false
+})
+
+///////////////////////////////////////////////////////////////////////////
+
+const ballVelocety = new THREE.Vector3(0, 0, 0)
+const enemys = [playerEnemy1, playerEnemy2, playerEnemy3, playerEnemy4, playerEnemy5]
+let shootingTime = 0
+let shootingCooldown = 0
+window.addEventListener('keydown', function(e){
+  if(e.code == 'Space' && shootingTime == 0){}
+})
+
+///////////////////////////////////////////////////////////////////
 window.addEventListener('resize', () => {
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
@@ -338,3 +467,4 @@ function animate() {
 }
  
 animate();
+ 
